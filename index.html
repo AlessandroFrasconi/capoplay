@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapoPlay — Roulette dei Giochi di Capodanno</title>
+  <meta name="description" content="Scegli casualmente un gioco per Capodanno e gioca subito con istruzioni chiare e minigiochi integrati. Senza punteggi, solo divertimento!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient festive background -->
+  <div class="bg-orb orb-gold" aria-hidden="true"></div>
+  <div class="bg-orb orb-pink" aria-hidden="true"></div>
+  <div class="bg-orb orb-cyan" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button class="brand" id="btn-home-brand" type="button" title="Torna alla roulette">
+        <span class="brand-badge">🎆</span>
+        <span class="brand-text">
+          <strong>CapoPlay</strong>
+          <small>Giochi di Capodanno</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button class="icon-pill" id="btn-sound" type="button" aria-label="Attiva o disattiva suoni" title="Suoni">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <div class="active-counter" id="active-counter-pill" title="Giochi attivi nella roulette">
+          <span class="dot"></span>
+          <span id="active-count">0</span> attivi
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="nav-tabs" id="nav-tabs" aria-label="Sezioni">
+      <button class="nav-tab active" data-view="roulette" type="button">
+        <span>🎲</span> Pesca il Gioco
+      </button>
+      <button class="nav-tab" data-view="list" type="button">
+        <span>📋</span> Lista Giochi
+        <span class="tab-badge" id="tab-total-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: ROULETTE / RANDOM PICKER -->
+    <main class="view active" id="view-roulette">
+      <section class="hero-card">
+        <div class="hero-eyebrow">✨ Zero punteggi • Zero squadre • Solo risate</div>
+        <h1>Cosa giochiamo<br /><span class="gradient-text">questa notte?</span></h1>
+        <p class="hero-sub">
+          Gira la roulette tra i giochi che hai selezionato. Ogni gioco include istruzioni lampo e il minigame già pronto!
+        </p>
+
+        <!-- Quick filter pills -->
+        <div class="quick-filters" role="group" aria-label="Filtra velocemente i giochi attivi">
+          <button class="filter-chip" data-quick="all" type="button">🎊 Tutti</button>
+          <button class="filter-chip" data-quick="sober" type="button">🎉 Solo sobri</button>
+          <button class="filter-chip" data-quick="drinking" type="button">🥂 Solo alcolici</button>
+          <button class="filter-chip" data-quick="speed" type="button">⚡ Velocità</button>
+        </div>
+
+        <!-- Spinning Wheel Stage -->
+        <div class="roulette-stage wheel-stage" id="roulette-stage">
+          <!-- Live element under pointer while spinning -->
+          <div class="wheel-live-pill" id="wheel-live-pill" aria-live="polite">
+            <span id="wheel-live-emoji">🍾</span>
+            <span id="wheel-live-name">Tocca la ruota o premi Gira!</span>
+          </div>
+
+          <div class="wheel-assembly" id="wheel-assembly">
+            <!-- Top pointer flapper -->
+            <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">
+              <div class="wheel-pointer-inner"></div>
+            </div>
+
+            <!-- Canvas Wheel -->
+            <canvas id="wheel-canvas" width="460" height="460" aria-label="Ruota dei giochi di Capodanno"></canvas>
+
+            <!-- Center tactile button -->
+            <button class="wheel-hub" id="wheel-hub" type="button" aria-label="Gira la ruota">
+              <span>GIRA</span>
+            </button>
+          </div>
+
+          <!-- Winner result card (appears after spin) -->
+          <div class="roulette-frame winner-card hidden" id="roulette-frame">
+            <div class="roulette-glow" aria-hidden="true"></div>
+            <div class="roulette-content" id="roulette-content">
+              <div class="roulette-emoji" id="roulette-emoji">🍾</div>
+              <div class="roulette-meta" id="roulette-meta"></div>
+              <h2 class="roulette-title" id="roulette-title">Pronti a brindare?</h2>
+              <p class="roulette-desc" id="roulette-desc">Premi il pulsante qui sotto per girare la ruota!</p>
+            </div>
+          </div>
+
+          <div class="roulette-controls">
+            <button class="btn btn-primary btn-xl" id="btn-spin" type="button">
+              <span class="btn-shine" aria-hidden="true"></span>
+              🎡 GIRA LA RUOTA
+            </button>
+
+            <div class="winner-actions hidden" id="winner-actions">
+              <button class="btn btn-gold btn-lg" id="btn-play-winner" type="button">
+                Gioca Ora
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-spin-again" type="button">
+                Gira di nuovo
+              </button>
+            </div>
+          </div>
+
+          <p class="empty-warning hidden" id="empty-warning">
+            Non hai selezionato nessun gioco! Vai in <button class="link-btn" id="btn-go-list-empty" type="button">Lista Giochi</button> e attivane almeno uno.
+          </p>
+        </div>
+
+        <!-- Subtle footer note inside hero -->
+        <div class="hero-hint">
+          <span>💡 Puoi scegliere quali giochi includere nella scheda </span>
+          <button class="link-btn" id="btn-go-list-hint" type="button">Lista Giochi</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: GAMES LIST & SELECTOR -->
+    <main class="view" id="view-list">
+      <section class="list-header">
+        <div>
+          <h2>Scegli i giochi della serata</h2>
+          <p class="muted">Attiva o disattiva i giochi che vuoi includere nell'estrazione casuale. Le tue scelte restano salvate.</p>
+        </div>
+        <div class="list-actions">
+          <button class="btn btn-sm btn-secondary" id="btn-select-all" type="button">✅ Tutti</button>
+          <button class="btn btn-sm btn-secondary" id="btn-select-sober" type="button">🎉 Sobri</button>
+          <button class="btn btn-sm btn-secondary" id="btn-select-drinking" type="button">🥂 Alcolici</button>
+          <button class="btn btn-sm btn-ghost" id="btn-select-none" type="button">Nessuno</button>
+        </div>
+      </section>
+
+      <!-- Category filter for browsing -->
+      <div class="search-filter-row">
+        <div class="browse-chips" role="tablist" aria-label="Filtra lista">
+          <button class="browse-chip active" data-browse="all" type="button">Tutti</button>
+          <button class="browse-chip" data-browse="classico" type="button">🎉 Classici</button>
+          <button class="browse-chip" data-browse="alcolico" type="button">🥂 Alcolici</button>
+          <button class="browse-chip" data-browse="velocita" type="button">⚡ Velocità</button>
+          <button class="browse-chip" data-browse="mente" type="button">🕵️ Mente</button>
+          <button class="browse-chip" data-browse="carte" type="button">🃏 Carte fisiche</button>
+        </div>
+      </div>
+
+      <div class="games-grid" id="games-grid"></div>
+    </main>
+
+    <!-- VIEW 3: ACTIVE GAME & MINIGAME -->
+    <main class="view" id="view-game">
+      <div class="game-topbar">
+        <button class="btn btn-secondary btn-sm" id="btn-back" type="button">
+          ← Indietro
+        </button>
+        <div class="game-topbar-right">
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-instructions" type="button">
+            📖 Istruzioni
+          </button>
+          <button class="btn btn-gold btn-sm" id="btn-random-other" type="button">
+            🎲 Altro gioco
+          </button>
+        </div>
+      </div>
+
+      <article class="game-stage">
+        <header class="game-header">
+          <div class="game-emoji-big" id="game-emoji">🎭</div>
+          <div class="game-header-info">
+            <div class="game-badges" id="game-badges"></div>
+            <h2 id="game-title">Titolo Gioco</h2>
+            <p id="game-tagline" class="muted">Breve descrizione</p>
+          </div>
+        </header>
+
+        <!-- Collapsible instructions -->
+        <section class="instructions-card" id="instructions-card">
+          <div class="instructions-head">
+            <h3>📋 Come si gioca</h3>
+            <span class="instructions-tip" id="game-materials"></span>
+          </div>
+          <ol class="instructions-list" id="game-steps"></ol>
+          <div class="drink-twist hidden" id="game-twist-box">
+            <span>🥂</span>
+            <p id="game-twist-text"></p>
+          </div>
+        </section>
+
+        <!-- Built-in interactive minigame mounts here -->
+        <section class="minigame-area" id="minigame-area" aria-live="polite"></section>
+      </article>
+    </main>
+
+    <footer class="app-footer">
+      <p>Buon Capodanno! ✨ Gioca con allegria e bevi responsabilmente.</p>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="games.js"></script>
+  <script src="games_extra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
